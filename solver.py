@@ -1,94 +1,48 @@
-import numpy as np
+import math
 
-def exact_solution(t):
-    """
-    Calculates the exact solution for dy/dt = t*y with y(0)=1.
-    The analytical solution is y(t) = exp(t^2 / 2).
-    """
-    return np.exp(t**2 / 2.0)
 
-def euler_method(f, t0, y0, t_end, h):
-    """
-    Approximates the solution using Euler's method.
-    
-    Args:
-        f (function): The differential equation dy/dt = f(t, y).
-        t0 (float): Initial time.
-        y0 (float): Initial value y(t0).
-        t_end (float): Final time for approximation.
-        h (float): Step size.
-        
-    Returns:
-        tuple: (list of t values, list of y approximations)
-    """
-    t_points = [t0]
-    y_points = [y0]
+def f(t: float, y: float) -> float:
+    """Ecuación diferencial: dy/dt = t * y"""
+    return t * y
+
+
+def solucion_exacta(t: float) -> float:
+    """Solución analítica: y(t) = e^(t^2 / 2)"""
+    return math.exp((t ** 2) / 2)
+
+
+def metodo_euler(t0: float, y0: float, h: float, t_fin: float) -> list[tuple[float, float]]:
+    """Aproxima la solución usando el método de Euler."""
+    pasos = round((t_fin - t0) / h)
     t = t0
     y = y0
-    
-    while t < t_end:
-        # Calculate the next point
-        slope = f(t, y)
-        y_next = y + h * slope
-        t_next = t + h
-        
-        t_points.append(t_next)
-        y_points.append(y_next)
-        
-        # Update for next iteration
-        t = t_next
-        y = y_next
-        
-    return t_points, y_points
+    resultados = [(t, y)]
 
-def solve_ode():
-    """
-    Main function to solve the ODE, display results, and compare methods.
-    The ODE selected is: dy/dt = t * y, with initial condition y(0) = 1.
-    """
-    print("--- Differential Equation Solver ---")
-    print("ODE Selected: dy/dt = t * y")
-    print("Initial Condition: y(0) = 1")
-    print("Interval: t = [0, 1], Step Size h = 0.2\n")
+    for _ in range(pasos):
+        y = y + h * f(t, y)
+        t = round(t + h, 10)  # evita ruido de punto flotante (ej. 0.6000000000000001)
+        resultados.append((t, y))
 
-    # 1. Analytical Solution (Exact)
-    print("=" * 50)
-    print("1. Analytical Solution (Exact)")
-    print("==================================================")
-    print("The ODE is separable: dy/y = t*dt")
-    print("Integrating yields: ln|y| = t^2/2 + C'")
-    print("The exact solution is: y(t) = e^(t^2 / 2)")
+    return resultados
 
-    # 2. Euler's Method Approximation
-    print("\n" + "=" * 50)
-    print("2. Euler's Method Approximation")
-    print("==================================================")
-    
-    # The function f(t, y) = t * y
-    def f(t, y):
-        return t * y
-        
+
+def main() -> None:
     t0 = 0.0
     y0 = 1.0
-    t_end = 1.0
     h = 0.2
+    t_fin = 1.0
 
-    t_euler, y_euler = euler_method(f, t0, y0, t_end, h)
+    resultados_euler = metodo_euler(t0, y0, h, t_fin)
 
-    print(f"Approximation results for h = {h}:")
-    print(f"{'t':<10} | {'Euler Approx.':<20} | {'Exact Solution':<20}")
-    print("-" * 55)
-    
-    # Display results for key points
-    for i in range(len(t_euler)):
-        t_val = t_euler[i]
-        y_euler_val = y_euler[i]
-        y_exact_val = exact_solution(t_val)
-        
-        # Only print if t is close to the intended steps (0.0, 0.2, 0.4, ..., 1.0)
-        # This helps keep the output clean and focused on the steps taken.
-        if abs(t_val - round(t_val * 5) / 5) < 0.1:
-            print(f"{t_val:<10.1f} | {y_euler_val:<20.6f} | {y_exact_val:<20.6f}")
+    print("dy/dt = t * y  |  y(0) = 1  |  t en [0, 1]  |  h = 0.2\n")
+    print(f"{'t':>6} | {'Euler':>12} | {'Exacta':>12} | {'Error abs.':>12}")
+    print("-" * 51)
+
+    for t, y_euler in resultados_euler:
+        y_exacta = solucion_exacta(t)
+        error = abs(y_exacta - y_euler)
+        print(f"{t:6.1f} | {y_euler:12.6f} | {y_exacta:12.6f} | {error:12.6f}")
+
 
 if __name__ == "__main__":
-    solve_ode()
+    main()
