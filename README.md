@@ -1,48 +1,46 @@
-# Numerical and Analytical Solution of a Separable ODE
+# Solución analítica y numérica de una ecuación diferencial separable
 
-## Problem Statement
+## De qué trata el problema
 
-This project aims to solve a simple, yet fundamental, Ordinary Differential Equation (ODE) using two methods: the analytical solution via separation of variables, and the numerical approximation using Euler's method.
+En este proyecto resuelvo una ecuación diferencial ordinaria separable de dos formas distintas para comparar el resultado exacto contra una aproximación numérica.
 
-The selected ODE is:
+La ecuación elegida es:
 $$\frac{dy}{dt} = t \cdot y$$
 
-We use the initial condition: $y(0) = 1$.
+Con la condición inicial $y(0) = 1$, analizando el intervalo $t \in [0, 1]$.
 
-## 1. Analytical Solution (Separation of Variables)
+## 1. Solución analítica por separación de variables
 
-The ODE is separable because it can be written in the form $f(t)g(y)$.
+La ecuación es separable porque se puede reescribir como el producto de una función que depende solo de $t$ y otra que depende solo de $y$. Al separar las variables queda:
 
 $$\frac{dy}{y} = t \, dt$$
 
-Integrating both sides:
-$$\int \frac{1}{y} dy = \int t \, dt$$
-$$\ln|y| = \frac{t^2}{2} + C'$$
+Después integro ambos lados:
+$$\int \frac{1}{y} \, dy = \int t \, dt$$
+$$\ln|y| = \frac{t^2}{2} + C$$
 
-Solving for $y$ and applying the initial condition $y(0)=1$:
-$$\ln|y(t)| = \frac{t^2}{2} + K$$
+Al despejar $y$ usando la exponencial se obtiene:
 $$y(t) = A e^{t^2/2}$$
-Since $y(0)=1$, we have $1 = A e^0$, so $A=1$.
 
-**The exact analytical solution is:**
+Aplicando la condición inicial $y(0) = 1$, queda $1 = A e^0$, por lo que $A = 1$. Entonces la solución exacta es:
 $$y(t) = e^{t^2/2}$$
 
-## 2. Numerical Approximation (Euler's Method)
+## 2. Aproximación numérica con el método de Euler
 
-Euler's method provides an iterative approximation of the solution $y(t_{i+1})$ given the current state $(t_i, y_i)$:
+Como segundo enfoque uso el método de Euler para ir aproximando el valor de $y$ paso a paso con la siguiente fórmula iterativa:
 
 $$y_{i+1} = y_i + h \cdot f(t_i, y_i)$$
 
-Where:
-*   $f(t_i, y_i) = t_i \cdot y_i$ (the right-hand side of the ODE)
-*   $h = 0.2$ (the step size)
+En este caso:
+- $f(t_i, y_i) = t_i \cdot y_i$
+- $h = 0.2$ como tamaño de paso
+- Intervalo de evaluación de $t = 0$ hasta $t = 1$
 
-This script approximates the solution over the interval $t \in [0, 1]$. Due to the nature of numerical methods, the approximations will show slight deviations from the exact analytical solution, especially for larger step sizes.
+Al tratarse de una aproximación, los valores calculados con Euler van a mostrar una ligera diferencia frente a la solución exacta, algo normal en métodos numéricos según el tamaño del paso que se elija.
 
-## Instructions
+## Cómo ejecutar el código
 
-1.  Run the `solver.py` script to execute the calculations and see the comparison.
-2.  The code demonstrates the implementation of both mathematical approaches in Python.
+Para ver los resultados y la comparación entre ambos métodos, solo corre el script desde tu terminal:
 
-***
-*Author: AI Agent*
+```bash
+python solver.py
